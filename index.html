@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PSP — Unit 4 Quiz (10 Q, 5 min) — Code shown</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1116; --card:#061118; --muted:#9aa9b3;
+    --accent:#00e5ff; --accent-2:#00b8f0;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{margin:0;min-height:100vh;background: radial-gradient(1200px 600px at 10% 10%, rgba(0,184,240,0.06), transparent), linear-gradient(180deg,#08101a 0%, #061016 100%);color:#e6f7fb;display:flex;align-items:center;justify-content:center;padding:28px;}
+  .wrap{width:980px;max-width:96%;border-radius:20px;padding:20px;background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 8px 30px rgba(0,230,255,0.12);overflow:hidden;}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#001418;font-size:22px;box-shadow:0 6px 20px rgba(0,230,255,0.12);}
+  h1{margin:0;font-size:20px;font-weight:700;} p.lead{margin:0;color:var(--muted);font-size:13px}
+  .content{display:grid;grid-template-columns: 1fr 360px;gap:18px;margin-top:16px;}
+  .card{background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:18px;border-radius:16px;box-shadow: 0 6px 24px rgba(0,0,0,0.45);border: 1px solid rgba(255,255,255,0.03);}
+  .intro{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:40px 10px;}
+  input#playerName{width:100%;max-width:420px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;outline:none;font-size:15px;}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:linear-gradient(90deg, rgba(0,229,255,0.12), rgba(0,184,240,0.08));color:var(--accent);border:none;cursor:pointer;font-weight:700;box-shadow: 0 6px 20px rgba(0,230,255,0.06);border:1px solid rgba(0,230,255,0.12);transition:transform .12s ease, box-shadow .12s;}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04); color:var(--muted)}
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .timer{display:flex;align-items:center;gap:10px;font-weight:700;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg, rgba(0,229,255,0.02), rgba(0,184,240,0.01));border:1px solid rgba(0,230,255,0.06);}
+  .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;width:46%;}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%}
+  .questionWrap{min-height:220px;display:flex;flex-direction:column;gap:14px;justify-content:flex-start;padding:16px;border-radius:12px}
+  .qnum{font-size:13px;color:var(--muted);font-weight:600} .qtext{font-size:17px;font-weight:700;line-height:1.35}
+  .options{display:grid;gap:10px;margin-top:8px}
+  .option{padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .12s ease;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));}
+  .option:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.4)} .option.selected{outline:2px solid rgba(0,229,255,0.12);box-shadow:0 8px 24px rgba(0,184,240,0.06)}
+  .option .letter{min-width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);border:1px solid rgba(0,230,255,0.06)}
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-top:14px;}
+  .small{font-size:13px;color:var(--muted)}
+  .sidebar{display:flex;flex-direction:column;gap:12px;}
+  .card.sidebar-card{padding:14px}
+  .meta-row{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.02)}
+  .circle{width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,rgba(0,229,255,0.06),transparent);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);}
+  .q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .q-cell{aspect-ratio:1/1;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted);cursor:pointer;border:1px solid rgba(255,255,255,0.01)}
+  .q-cell.answered{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#001218;border:1px solid rgba(0,0,0,0.06)}
+  .q-cell.current{box-shadow:0 8px 28px rgba(0,229,255,0.06);transform:scale(1.04)}
+  .result-sheet{padding:18px;border-radius:12px}
+  .review-item{padding:12px;border-radius:10px;margin-bottom:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+  .badge{padding:6px 10px;border-radius:999px;font-weight:800}
+  .correct{background:rgba(0,200,120,0.12);color:#00e38a;border:1px solid rgba(0,200,120,0.08)}
+  .wrong{background:rgba(230,60,100,0.07);color:#ff6b81;border:1px solid rgba(230,60,100,0.06)}
+  /* code block */
+  pre.codebox{background:#03161b;color:#cfeef6;padding:12px;border-radius:10px;overflow:auto;border:1px solid rgba(0,230,255,0.06);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;font-size:13px;line-height:1.45;max-height:220px}
+  footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+  @media (max-width:920px){ .content{grid-template-columns: 1fr} .sidebar{order:2} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">PSP</div>
+    <div>
+      <h1>Unit 4 — Quick Quiz (Code shown)</h1>
+      <p class="lead">10 random questions · 5 minutes · shows code snippets (when present) · one per slide</p>
+    </div>
+  </header>
+
+  <div class="content">
+    <main class="card" id="mainCard">
+      <!-- start screen -->
+      <div id="startScreen" class="intro">
+        <h2 style="margin:0">Enter your name to start</h2>
+        <input id="playerName" placeholder="Type your name... (e.g., Karthik Hegde)" autocomplete="off" />
+        <div style="display:flex;gap:10px;margin-top:8px;align-items:center">
+          <button id="startBtn" class="btn">Start Quiz — 10 Q (5 min)</button>
+          <button id="demoBtn" class="btn ghost">Demo (no timer)</button>
+        </div>
+        <p class="small" style="max-width:640px;color:var(--muted);margin-top:8px">The quiz selects 10 questions at random and will display the original C code snippet below the question (if the question includes code in the PDF). Options and questions are shuffled each run.</p>
+      </div>
+
+      <!-- quiz screen -->
+      <div id="quizScreen" style="display:none">
+        <div class="hud">
+          <div class="timer" id="timer">05:00</div>
+          <div style="display:flex;gap:10px;align-items:center;width:52%;justify-content:flex-end">
+            <div class="small">Completed <strong id="completedCount">0</strong>/10</div>
+            <div class="progress"><i id="progressBar"></i></div>
+          </div>
+        </div>
+
+        <div class="questionWrap">
+          <div class="qnum small" id="qNum">Question 1 of 10</div>
+          <div class="qtext" id="qText">Loading...</div>
+
+          <!-- code block (shown only if question has code) -->
+          <pre id="codeBlock" class="codebox" style="display:none"></pre>
+
+          <div class="options" id="options"></div>
+        </div>
+
+        <div class="controls">
+          <div>
+            <button id="prevBtn" class="btn ghost">Previous</button>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button id="saveBtn" class="btn ghost">Save & Next</button>
+            <button id="submitBtn" class="btn">Submit Quiz</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- result screen -->
+      <div id="resultScreen" style="display:none">
+        <div class="result-sheet">
+          <h2 id="resultTitle">Your results</h2>
+          <div style="display:flex;gap:12px;margin-bottom:12px;align-items:center">
+            <div class="circle" id="scoreCircle">0</div>
+            <div>
+              <div style="font-weight:800" id="scoreText">0 / 10</div>
+              <div class="small" id="correctText">Correct: 0 · Incorrect: 0</div>
+              <div class="small" id="playerInfo" style="margin-top:6px"></div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom:6px">Review</h3>
+          <div id="reviewList"></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px">
+            <button id="retryBtn" class="btn ghost">Retry (new random)</button>
+            <button id="exportBtn" class="btn">Export Results (copy)</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <aside class="sidebar">
+      <div class="card sidebar-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Player</div>
+            <div id="sideName" style="font-weight:800">—</div>
+          </div>
+          <div class="small" id="sideTimer">05:00</div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="small">Question grid</div>
+          <div class="q-grid" id="qGrid"></div>
+        </div>
+      </div>
+
+      <div class="card sidebar-card">
+        <div class="meta-row">
+          <div>
+            <div class="small">Time allowed</div>
+            <div style="font-weight:800">5 minutes</div>
+          </div>
+          <div>
+            <div class="small">Questions</div>
+            <div style="font-weight:800">10</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px" class="small">Tip: click any question number to jump to it. Use "Save & Next" to lock your answer and move on.</div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>Questions and code snippets taken from your uploaded file (Unit 4). :contentReference[oaicite:0]{index=0}</footer>
+</div>
+
+<script>
+/* Question bank with code snippets where present in the uploaded PDF.
+   For questions that included code snippets in the PDF, 'code' holds the exact C block.
+   Source: MCQ QB_Unit 4 psp.pdf. :contentReference[oaicite:1]{index=1}
+*/
+const questionBank = [
+  {q: "1. Which operator is used to access the address of a variable in C?", opts:["*","&","@","%"], a:1},
+  {q: "2. What will be the output of the following code?", 
+   code: `int main() {\n    int var = 7;\n    int *p;\n    p = &var;\n    printf(\"%d\", *p);\n    return 0;\n}`, 
+   opts:["7","The memory address of var","0","Undefined"], a:0},
+  {q: "3. What does the following code snippet do?", 
+   code: `int main() {\n    int arr[5] = {1, 2, 3, 4, 5};\n    int *ptr = arr;\n    printf(\"%d\", *(ptr + 2));\n    return 0;\n}`, 
+   opts:["Prints 2","Prints 3","Prints the address of the third element","Prints 4"], a:1},
+  {q: "4. What is the correct way to access the value of a variable through a pointer?", opts:["&ptr","*ptr","ptr*","@ptr"], a:1},
+  {q: "5. What is a pointer in C?", opts:["A variable that stores a character.","A variable that stores a floating-point number.","A variable that stores the memory address of another variable.","A variable that stores a Boolean value."], a:2},
+  {q: "6. Which format specifier is used to print the address stored in a pointer?", opts:["%d","%p","%f","%u"], a:1},
+  {q: "7. Which of the following correctly declares a pointer to an integer in C?", opts:["int p;","int *p;","int &p;","pointer int p;"], a:1},
+  {q: "8. Which operator is used to get the value stored at a pointer’s address?", opts:["*","&","@","%"], a:0},
+  {q: "9. What will the following print?", 
+   code: `int x = 5;\nint *p = &x;\nprintf(\"%p\", p);`, 
+   opts:["Value of x","Address of x","Address of pointer p","Garbage value"], a:1},
+  {q: "10. What does this print?", 
+   code: `int a = 5, b = 10;\nint *p = &a, *q = &b;\n*q = *p;\nprintf(\"%d %d\", a, b);`, 
+   opts:["5 5","5 10","10 5","Compilation Error"], a:0},
+  {q: "11. Which of the following is a null pointer in C?", opts:["int *p = NULL;","int *p = 0;","Both a and b","only A"], a:2},
+  {q: "12. Which of the following pointer declarations is invalid?", opts:["int *ptr1;","float *ptr2;","char *ptr3;","int ptr4*;"], a:3},
+  {q: "13. What happens if you dereference a NULL pointer in C?", opts:["Prints 0","Segmentation fault/runtime error","Prints NULL","Undefined compile-time behavior"], a:1},
+  {q: "14. Which of the following is NOT a valid pointer type in C?", opts:["int*","void*","char**","string*"], a:3},
+  {q: "15. Which of the following is not a valid storage class in C?", opts:["auto","static","volatile","public"], a:3},
+  {q: "16. What is the main advantage of recursion?", opts:["Uses less memory","Makes code shorter and easier to understand for some problems","Executes faster than loops","Avoids stack usage"], a:1},
+  {q: "17. Which keyword is used to define a function in C?", opts:["def","func","function","No special keyword is required"], a:3},
+  {q: "18. Which of the following is a correct function prototype in C?", opts:["function sum(int, int);","sum int(int, int);","int sum(int, int);","int sum;"], a:2},
+  {q: "19. Which of these is not a valid way to call a function in C?", opts:["func();","func(x);","x = func();","call func;"], a:3},
+  {q: "20. Which function is always the first to execute in a C program?", opts:["start()","main()","init()","first()"], a:1},
+  {q: "21. What is the correct syntax for declaring a user-defined function in C that returns an int and takes two float parameters?", opts:["int func(float, float);","func int(float, float);","int func(float x, y);","float func(int, int);"], a:0},
+  {q: "22. What will be the output of the following C program?", 
+   /* The original PDF included a program for this question. The PDF text indicated options; code wasn't printed verbatim in the earlier text extraction.
+      Where a code snippet was explicit in the PDF we included it above; otherwise the question is shown and options remain. */
+   opts:["Hello","HelloHello","Hello Hello","Compilation Error"], a:0},
+  {q: "23. Which storage class in C makes a variable retain its value between function calls?", opts:["auto","register","static","extern"], a:2},
+  {q: "24. What will be the output of this program?", opts:["1 1 1","1 2 3","0 1 2","Error"], a:0},
+  {q: "25. Which of the following is true about register variables?", opts:["They are stored in CPU registers for faster access.","They can be directly accessed using & operator.","They are slower than auto variables.","They are always global."], a:0},
+  {q: "26. What will the following program output?", opts:["24","10","4","5"], a:0},
+  {q: "27. Recursive functions must have:", opts:["At least two parameters","A base condition to stop recursion","A loop for termination","No return value"], a:1},
+  {q: "28. What will be the output of the following code?", opts:["3 2 1","1 2 3","0 1 2 3","No Output"], a:1},
+  {q: "29. What will happen if a recursive function does not have a base case?", opts:["It will return 0","It will stop automatically after 10 calls.","It will result in infinite recursion and possible stack overflow.","It will compile but not run."], a:2},
+  {q: "30. What will the following code print?", opts:["15","5","10","6"], a:0}
+];
+
+/* Utility: shuffle */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* App state */
+let selectedQSet=[], answers=[], currentIndex=0, totalTime=5*60, timerInterval=null, demoMode=false;
+
+/* UI refs */
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+const startBtn = document.getElementById('startBtn');
+const demoBtn = document.getElementById('demoBtn');
+const playerNameInput = document.getElementById('playerName');
+const sideName = document.getElementById('sideName');
+const sideTimer = document.getElementById('sideTimer');
+const timerEl = document.getElementById('timer');
+const qNumEl = document.getElementById('qNum');
+const qTextEl = document.getElementById('qText');
+const optionsEl = document.getElementById('options');
+const progressBar = document.getElementById('progressBar');
+const completedCount = document.getElementById('completedCount');
+const qGrid = document.getElementById('qGrid');
+const prevBtn = document.getElementById('prevBtn');
+const saveBtn = document.getElementById('saveBtn');
+const submitBtn = document.getElementById('submitBtn');
+const scoreCircle = document.getElementById('scoreCircle');
+const scoreText = document.getElementById('scoreText');
+const correctText = document.getElementById('correctText');
+const reviewList = document.getElementById('reviewList');
+const codeBlock = document.getElementById('codeBlock');
+const resultTitle = document.getElementById('resultTitle');
+const playerInfo = document.getElementById('playerInfo');
+const retryBtn = document.getElementById('retryBtn');
+const exportBtn = document.getElementById('exportBtn');
+
+startBtn.addEventListener('click', ()=>start(false));
+demoBtn.addEventListener('click', ()=>start(true));
+
+function start(isDemo){
+  const name = playerNameInput.value?.trim() || 'Guest';
+  demoMode = isDemo;
+  sideName.textContent = name;
+  playerInfo.textContent = "Player: " + name;
+
+  const indices = [...Array(questionBank.length).keys()];
+  shuffle(indices);
+  const pick = indices.slice(0,10);
+
+  selectedQSet = pick.map(idx=>{
+    const base = JSON.parse(JSON.stringify(questionBank[idx]));
+    // if code exists, keep it as-is; shuffle options and compute new correct index
+    const opts = base.opts.map((o,i)=>({txt:o, idx:i}));
+    shuffle(opts);
+    const newCorrect = opts.findIndex(op => op.idx === base.a);
+    return {
+      originalIndex: idx,
+      q: base.q,
+      code: base.code || null,
+      opts: opts.map(o=>o.txt),
+      correct: newCorrect
+    };
+  });
+
+  answers = Array(10).fill(null);
+  currentIndex = 0;
+  renderQGrid();
+  startScreen.style.display = 'none';
+  resultScreen.style.display = 'none';
+  quizScreen.style.display = 'block';
+  renderQuestion();
+
+  if(timerInterval) clearInterval(timerInterval);
+  if(!demoMode){
+    totalTime = 5*60;
+    updateTimerDisplay();
+    timerInterval = setInterval(()=>{
+      totalTime--;
+      updateTimerDisplay();
+      if(totalTime<=0){ clearInterval(timerInterval); autoSubmit(); }
+    },1000);
+  } else {
+    timerEl.textContent = 'Demo';
+    sideTimer.textContent = 'Demo';
+    progressBar.style.width = `0%`;
+  }
+}
+
+function updateTimerDisplay(){
+  const mm = String(Math.floor(totalTime/60)).padStart(2,'0');
+  const ss = String(totalTime%60).padStart(2,'0');
+  timerEl.textContent = `${mm}:${ss}`;
+  sideTimer.textContent = `${mm}:${ss}`;
+}
+
+function autoSubmit(){ alert("Time's up! Submitting quiz."); submitQuiz(); }
+
+function renderQGrid(){
+  qGrid.innerHTML='';
+  selectedQSet.forEach((_,i)=>{
+    const div=document.createElement('div');
+    div.className='q-cell'+(answers[i] !== null ? ' answered' : '') + (i===currentIndex ? ' current' : '');
+    div.textContent = String(i+1);
+    div.addEventListener('click', ()=>{ currentIndex = i; renderQuestion(); });
+    qGrid.appendChild(div);
+  });
+  completedCount.textContent = answers.filter(a=>a!==null).length;
+  const pct = (completedCount.textContent/10)*100;
+  progressBar.style.width = pct + '%';
+}
+
+function renderQuestion(){
+  const item = selectedQSet[currentIndex];
+  qNumEl.textContent = `Question ${currentIndex+1} of ${selectedQSet.length}`;
+  qTextEl.textContent = item.q;
+
+  // show code if present
+  if(item.code){
+    codeBlock.style.display = 'block';
+    codeBlock.textContent = item.code;
+  } else {
+    codeBlock.style.display = 'none';
+    codeBlock.textContent = '';
+  }
+
+  optionsEl.innerHTML = '';
+  item.opts.forEach((optTxt,optIndex)=>{
+    const opt = document.createElement('div');
+    opt.className = 'option' + (answers[currentIndex] === optIndex ? ' selected' : '');
+    opt.innerHTML = `<div class="letter">${String.fromCharCode(65+optIndex)}</div><div style="flex:1">${optTxt}</div>`;
+    opt.addEventListener('click', ()=>{
+      answers[currentIndex] = optIndex;
+      Array.from(optionsEl.children).forEach(c=>c.classList.remove('selected'));
+      opt.classList.add('selected');
+      renderQGrid();
+    });
+    optionsEl.appendChild(opt);
+  });
+
+  Array.from(qGrid.children).forEach((cell, idx)=>{
+    cell.classList.toggle('answered', answers[idx] !== null);
+    cell.classList.toggle('current', idx === currentIndex);
+  });
+
+  completedCount.textContent = answers.filter(a=>a!==null).length;
+  const pct = (completedCount.textContent/10)*100;
+  progressBar.style.width = pct + '%';
+}
+
+prevBtn.addEventListener('click', ()=>{ if(currentIndex>0){ currentIndex--; renderQuestion(); }});
+saveBtn.addEventListener('click', ()=>{
+  if(answers[currentIndex] === null){
+    if(!confirm("You haven't selected an answer for this question. Move on anyway?")) return;
+  }
+  if(currentIndex < selectedQSet.length-1){ currentIndex++; renderQuestion(); } else { submitQuiz(); }
+});
+submitBtn.addEventListener('click', ()=>{ if(!confirm("Do you want to submit the quiz now?")) return; submitQuiz(); });
+
+function submitQuiz(){
+  if(timerInterval) clearInterval(timerInterval);
+  quizScreen.style.display = 'none';
+  resultScreen.style.display = 'block';
+
+  let correct=0, incorrect=0;
+  selectedQSet.forEach((item,i)=>{
+    const chosen = answers[i];
+    if(chosen === null) incorrect++;
+    else if(chosen === item.correct) correct++;
+    else incorrect++;
+  });
+
+  scoreCircle.textContent = correct;
+  scoreText.textContent = `${correct} / ${selectedQSet.length}`;
+  correctText.textContent = `Correct: ${correct} · Incorrect: ${incorrect}`;
+
+  reviewList.innerHTML = '';
+  selectedQSet.forEach((item,i)=>{
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    const userAns = answers[i];
+    const isCorrect = userAns !== null && userAns === item.correct;
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">Q${i+1}. ${item.q}</div>
+        <div class="badge ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? 'Correct' : 'Wrong'}</div>
+      </div>
+      ${ item.code ? `<pre class="codebox" style="margin-top:8px">${item.code}</pre>` : '' }
+      <div style="margin-top:8px" class="small">
+        Your answer: ${userAns === null ? '<em>Not answered</em>' : `<strong>${String.fromCharCode(65+userAns)}.</strong> ${item.opts[userAns]}`}
+      </div>
+      <div style="margin-top:6px" class="small">Correct: <strong>${String.fromCharCode(65+item.correct)}.</strong> ${item.opts[item.correct]}</div>
+    `;
+    reviewList.appendChild(div);
+  });
+
+  resultTitle.textContent = `Results — ${playerNameInput.value ? playerNameInput.value : 'Guest'}`;
+}
+
+retryBtn.addEventListener('click', ()=>{
+  startScreen.style.display = 'block';
+  quizScreen.style.display = 'none';
+  resultScreen.style.display = 'none';
+});
+
+exportBtn.addEventListener('click', ()=>{
+  let name = playerNameInput.value || 'Guest';
+  let text = `Quiz results for ${name}\nScore: ${scoreText.textContent}\n${correctText.textContent}\n\nReview:\n`;
+  selectedQSet.forEach((item,i)=>{
+    const userAns = answers[i];
+    text += `Q${i+1}. ${item.q}\n${ item.code ? item.code + '\n' : '' }Your: ${userAns===null?'N/A':String.fromCharCode(65+userAns)+'. '+item.opts[userAns]}\nCorrect: ${String.fromCharCode(65+item.correct)}. ${item.opts[item.correct]}\n\n`;
+  });
+  navigator.clipboard?.writeText(text).then(()=>{ alert('Results copied to clipboard'); }, ()=>{ alert('Could not copy — try manual copy');});
+});
+
+/* initial small UI */
+renderQGrid();
+</script>
+</body>
+</html>
